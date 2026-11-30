@@ -110,6 +110,12 @@ pytest
 pre-commit run --all-files
 ```
 
+### Deployment
+
+Every push to `main` runs the tests, then the `deploy` job in `.github/workflows/ci.yml` connects to the server over SSH, pulls `main` and runs `scripts/deploy.sh`. The script rebuilds the container, waits for it to report healthy and puts the previous image back if it does not.
+
+The job needs three repository secrets: `VPS_SSH_KEY` (private key that is only allowed to deploy), `VPS_HOST` (`user@host`) and `VPS_KNOWN_HOSTS` (the server's host key line). To deploy by hand, run `scripts/deploy.sh` on the server.
+
 ## Privacy & Data
 
 Subscriber Role only accesses the minimum data required to function. The bot does **not** access your email, watch history, private content, or any other Google data. You can revoke access at any time from your [Google Account Permissions](https://myaccount.google.com/permissions) page.
