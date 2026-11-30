@@ -5,6 +5,7 @@ import os
 import discord
 from discord.ext import commands
 
+import logs
 from database import (
     delete_server_config,
     get_pool,
@@ -14,15 +15,12 @@ from database import (
     set_server_config,
 )
 from utils import (
-    ADD,
     CHECK,
     COG,
     COLOR,
     CROSS,
-    LOG,
     PREMIUM,
     PREMIUM_PERKS,
-    ROLE,
     SKU_ID,
     WARN,
     YT,
@@ -91,11 +89,7 @@ async def describe_entitlement(entitlement: discord.Entitlement) -> str:
 
 @bot.event
 async def on_guild_join(guild: discord.Guild):
-    await owner_log(
-        "GUILD_LOG_CHANNEL_ID",
-        f"{CHECK} Joined {describe_guild(guild)}. Now in {len(bot.guilds)} servers.",
-        discord.Color.green(),
-    )
+    await logs.guild_joined(bot, guild)
     try:
         await asyncio.sleep(3)
         owner = await bot.fetch_user(guild.owner_id)
@@ -116,11 +110,7 @@ async def on_guild_join(guild: discord.Guild):
 
 @bot.event
 async def on_guild_remove(guild: discord.Guild):
-    await owner_log(
-        "GUILD_LOG_CHANNEL_ID",
-        f"{CROSS} Left {describe_guild(guild)}. Now in {len(bot.guilds)} servers.",
-        discord.Color.red(),
-    )
+    await logs.guild_left(bot, guild)
 
 
 @bot.event
@@ -150,11 +140,7 @@ async def on_message(message: discord.Message):
 async def on_app_command_completion(
     interaction: discord.Interaction, command: discord.app_commands.Command
 ):
-    where = describe_guild(interaction.guild) if interaction.guild else "a DM"
-    await owner_log(
-        "COMMAND_LOG_CHANNEL_ID",
-        f"{ADD} **Command:** `/{command.qualified_name}`\n{ROLE} **User:** <@{interaction.user.id}>\n{LOG} **Server:** {where}.",
-    )
+    await logs.command_used(bot, interaction, command)
 
 
 @bot.tree.command(
@@ -260,6 +246,7 @@ async def verify(interaction: discord.Interaction):
 @bot.event
 async def on_ready():
     logging.info(f"Logged in as {bot.user} (ID: {bot.user.id})")
+    await logs.came_online(bot)
     try:
         synced = await bot.tree.sync()
         logging.info(f"Loaded {len(synced)} Discord commands")

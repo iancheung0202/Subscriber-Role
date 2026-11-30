@@ -41,6 +41,7 @@ The bot is free for one YouTube channel per server. Premium adds:
 | `database.py` | Database interactions (tokens, server configs) |
 | `utils.py` | Shared helpers (YouTube API calls, role management) |
 | `pages/` | Website pages (home, privacy policy, terms of service) |
+| `logs.py` | Owner logs of commands used, the bot coming online and servers joined or left |
 | `metrics.py` | Usage numbers for Prometheus and Grafana |
 | `tests/` | Tests for the background sync |
 
@@ -89,7 +90,7 @@ Every setting lives in `.env`.
 | `TOKEN_ENCRYPTION_KEY` | Key that encrypts stored tokens. Generate it with `python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
 | `OWNER_IDS` | Comma-separated Discord user IDs treated as bot owners |
 | `DISCORD_PREMIUM_SKU_ID` | Discord SKU that unlocks premium. Leave empty to run without premium |
-| `GUILD_LOG_CHANNEL_ID`, `COMMAND_LOG_CHANNEL_ID`, `PREMIUM_LOG_CHANNEL_ID`, `SYNC_LOG_CHANNEL_ID` | Discord channels that receive owner logs. Leave empty to turn a log off |
+| `GUILD_LOG_CHANNEL_ID`, `ONLINE_LOG_CHANNEL_ID`, `COMMAND_LOG_CHANNEL_ID`, `PREMIUM_LOG_CHANNEL_ID`, `SYNC_LOG_CHANNEL_ID` | Discord channels that receive owner logs. Leave empty to turn a log off |
 | `SYNC_INTERVAL_HOURS` | Hours between background syncs |
 | `SYNC_RECHECK_HOURS` | Hours before a subscribed member is checked again |
 | `SYNC_UNSUBSCRIBED_RECHECK_HOURS` | Hours before a member who is not subscribed is checked again |
