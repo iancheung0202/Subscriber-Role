@@ -274,6 +274,7 @@ async def on_app_command_error(
     interaction: discord.Interaction, error: discord.app_commands.AppCommandError
 ):
     logging.error(error, exc_info=error)
+    bot.dispatch("app_command_failure", interaction)
     await send_error(interaction)
 
 

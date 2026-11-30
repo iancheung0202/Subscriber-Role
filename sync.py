@@ -10,6 +10,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
+import metrics
 from bot import bot, log_action, owner_log
 from database import (
     add_quota_usage,
@@ -310,12 +311,14 @@ async def sync_roles():
         stats = await run_sync()
     except Exception as e:
         logging.exception(e)
+        metrics.count_sync()
         await owner_log(
             "SYNC_LOG_CHANNEL_ID",
             f"{CROSS} Sync failed: {e}",
             discord.Color.red(),
         )
         return
+    metrics.count_sync(stats)
     summary = f"Checked {stats['checked']:,} members, removed {stats['removed']:,} roles, added {stats['added']:,} roles, {stats['failed']:,} checks failed, {stats['remaining']:,} left for the next run. {await get_quota_usage():,} quota units used today."
     if stats["limit_hit"]:
         await owner_log(

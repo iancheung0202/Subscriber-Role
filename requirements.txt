@@ -8,3 +8,4 @@ python-dotenv==1.0.0
 slowapi==0.1.9
 cryptography==46.0.7
 markdown==3.7
+prometheus-client==0.21.1

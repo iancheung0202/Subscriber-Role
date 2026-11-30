@@ -8,6 +8,7 @@ import urllib.parse
 import discord
 from discord.ui import Button, ChannelSelect, Modal, RoleSelect, Select, TextInput, View
 
+import metrics
 from database import (
     delete_server_config,
     get_guild_stats,
@@ -1019,3 +1020,4 @@ class VerifyChannelSelectView(View):
             )
             embeds.append(status_embed)
         await interaction.followup.send(embeds=embeds, ephemeral=True)
+        metrics.LINKS.inc()

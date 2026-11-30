@@ -41,6 +41,7 @@ The bot is free for one YouTube channel per server. Premium adds:
 | `database.py` | Database interactions (tokens, server configs) |
 | `utils.py` | Shared helpers (YouTube API calls, role management) |
 | `pages/` | Website pages (home, privacy policy, terms of service) |
+| `metrics.py` | Usage numbers for Prometheus and Grafana |
 | `tests/` | Tests for the background sync |
 
 ## Self-Hosting
@@ -98,6 +99,7 @@ Every setting lives in `.env`.
 | `CHANNEL_NAME_REFRESH_HOURS` | Hours a YouTube channel name is cached |
 | `BLOCKED_USER_AGENTS`, `ALLOWED_CRAWLERS` | Comma-separated user agents the website blocks or always allows |
 | `SITE_NOTICE` | Optional notice shown on the website and in `/verify` |
+| `METRICS_PORT` | Port that serves usage numbers to Prometheus at `/metrics`. Leave empty to turn it off |
 
 ### Development
 

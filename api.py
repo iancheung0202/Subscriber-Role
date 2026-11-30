@@ -22,6 +22,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
+import metrics
 from bot import bot, log_action
 from database import (
     add_quota_usage,
@@ -209,6 +210,7 @@ def verify_signature(state: str, state_secret: str) -> tuple:
 
 
 def render_response(title: str, content: str) -> str:
+    metrics.PAGES.labels(title).inc()
     return generate_page(
         f"Subscriber Role - {title}",
         re.sub("<[^>]+>", "", content)[:160],

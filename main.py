@@ -8,8 +8,11 @@ from dotenv import load_dotenv
 load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
+import metrics
 from api import app
 from bot import bot
+
+metrics.watch(bot)
 
 
 async def main():
