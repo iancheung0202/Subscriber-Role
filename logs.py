@@ -128,6 +128,12 @@ async def command_used(client, interaction, command) -> None:
     await post(client, "COMMAND_LOG_CHANNEL_ID", command_embed(interaction, command))
 
 
+async def command_failed(client, interaction) -> None:
+    """Logs a command that ended in an error; the completion event never fires for those."""
+    if interaction.command:
+        await command_used(client, interaction, interaction.command)
+
+
 async def came_online(client) -> None:
     await post(client, "ONLINE_LOG_CHANNEL_ID", online_embed(len(client.guilds)))
 

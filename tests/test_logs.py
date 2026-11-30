@@ -163,3 +163,11 @@ def test_failed_post_is_not_raised(client):
     error = discord.HTTPException(MagicMock(status=403), "no")
     client.room.send.side_effect = error
     asyncio.run(logs.came_online(client))
+
+
+def test_failed_command_is_logged_unless_no_command_was_found(client):
+    asyncio.run(logs.command_failed(client, used(command_failed=True, command=slash())))
+    assert "**Status:** <:no:1036810470860013639> Failed" in sent(client).description
+    client.room.send.reset_mock()
+    asyncio.run(logs.command_failed(client, used(command=None)))
+    client.room.send.assert_not_awaited()

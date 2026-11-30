@@ -262,6 +262,7 @@ async def on_app_command_error(
 ):
     logging.error(error, exc_info=error)
     bot.dispatch("app_command_failure", interaction)
+    await logs.command_failed(bot, interaction)
     await send_error(interaction)
 
 
