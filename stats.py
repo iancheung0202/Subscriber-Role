@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 WIDTH = 78
-DAILY_QUOTA = 10000
+DAILY_QUOTA = int(os.environ["YOUTUBE_DAILY_QUOTA"])
 lines = []
 
 
@@ -60,12 +60,16 @@ async def database_stats():
             "MAX(sub.last_checked) AS last_checked FROM subscriptions sub "
             "JOIN servers s ON s.id = sub.server_id GROUP BY s.guild_id"
         )
+        used = await conn.fetchval(
+            "SELECT units FROM quota_usage ORDER BY day DESC OFFSET 1 LIMIT 1"
+        )
     finally:
         await conn.close()
     return (
         {r["guild_id"]: r["n"] for r in configs},
         {r["guild_id"]: (r["linked"], r["with_token"]) for r in users},
         {r["guild_id"]: (r["subscribed"], r["last_checked"]) for r in subs},
+        used or 0,
     )
 
 
@@ -120,7 +124,7 @@ def server_table(title: str, rows: list, key: str):
 
 async def main():
     now = datetime.datetime.now()
-    configs, users, subs = await database_stats()
+    configs, users, subs, units = await database_stats()
     rows, premium = await discord_stats()
 
     for r in rows:
@@ -138,7 +142,6 @@ async def main():
     set_up = sum(1 for r in rows if r["configs"])
     used = sum(1 for r in rows if r["linked_users"])
     linked = sum(r["linked_users"] for r in rows)
-    daily = sum(r["users_with_token"] for r in rows)
     owners = {
         o.strip() for o in os.environ.get("OWNER_IDS", "").split(",") if o.strip()
     }
@@ -171,14 +174,11 @@ async def main():
         )
 
     heading("YouTube quota")
-    row("Daily sync calls", daily, "about one quota unit each")
-    row(
-        "Default daily quota",
-        DAILY_QUOTA,
-        percent(daily, DAILY_QUOTA) + " used by the sync",
-    )
-    if daily > 0.8 * DAILY_QUOTA:
-        out("  !! Near or over the default quota. Check usage in Google Cloud.")
+    row("Stored sign-ins", sum(r["users_with_token"] for r in rows))
+    row("Units used on the last full day", units)
+    row("Daily quota", DAILY_QUOTA, percent(units, DAILY_QUOTA) + " used")
+    if units > 0.8 * DAILY_QUOTA:
+        out("  !! Near or over the quota. Check usage in Google Cloud.")
 
     heading("Premium")
     row("Entitlements ever", len(premium))
