@@ -63,6 +63,9 @@ SERVERS = Gauge("subscriber_servers", "Servers, by how far they got.", ["state"]
 MEMBERS = Gauge("subscriber_members", "Members across all servers the bot is in.")
 ACCOUNTS = Gauge("subscriber_accounts", "Linked YouTube accounts, by state.", ["state"])
 QUOTA = Gauge("subscriber_quota_units", "YouTube quota units used today.")
+LIMITS = Gauge(
+    "subscriber_quota_limit", "YouTube quota units allowed per day.", ["limit"]
+)
 PREMIUM = Gauge("subscriber_premium", "Premium entitlements, by buyer.", ["buyer"])
 JOINED = Gauge(
     "subscriber_joined_servers",
@@ -74,6 +77,9 @@ TOP = Gauge(
     "Numbers of the largest and most-used servers.",
     ["guild_id", "guild", "joined", "field"],
 )
+
+LIMITS.labels("youtube").set(int(os.environ.get("YOUTUBE_DAILY_QUOTA") or 0))
+LIMITS.labels("sync").set(int(os.environ.get("SYNC_DAILY_LIMIT") or 0))
 
 CONFIGS_QUERY = "SELECT guild_id, COUNT(*) AS n FROM servers GROUP BY guild_id"
 USERS_QUERY = "SELECT guild_id, COUNT(*) AS linked, COUNT(refresh_token) AS with_token FROM users GROUP BY guild_id"

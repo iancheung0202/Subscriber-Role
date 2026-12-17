@@ -48,7 +48,7 @@ Every setting lives in `.env`.
 | `SYNC_RECHECK_HOURS` | Hours before a subscribed member is checked again |
 | `SYNC_UNSUBSCRIBED_RECHECK_HOURS` | Hours before a member who is not subscribed is checked again |
 | `SYNC_BATCH_SIZE` | Members checked at the same time |
-| `YOUTUBE_DAILY_QUOTA` | Daily YouTube Data API quota of the Google Cloud project. `stats.py` reports usage against it |
+| `YOUTUBE_DAILY_QUOTA` | Daily YouTube Data API quota of the Google Cloud project. `stats.py` and the metrics report usage against it |
 | `SYNC_DAILY_LIMIT` | YouTube quota units the sync may use per day. Leave empty for no limit |
 | `TOKEN_RETENTION_DAYS` | Days a stored token is kept after its last check |
 | `CHANNEL_NAME_REFRESH_HOURS` | Hours a YouTube channel name is cached |

@@ -45,6 +45,11 @@ def test_servers_are_counted_like_the_nightly_report():
     assert value("subscriber_joined_servers", month="2026-10") == 1
 
 
+def test_quota_limits_come_from_the_environment():
+    limit = lambda name: value("subscriber_quota_limit", limit=name)
+    assert limit("youtube") == 50 and limit("sync") == 0
+
+
 def test_top_servers_are_listed_and_old_ones_dropped():
     def top(guild_id, field):
         labels = dict(guild_id=str(guild_id), guild="Guild", joined="2026-11-05")
