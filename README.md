@@ -1,6 +1,6 @@
 # Subscriber Role
 
-[![Website](https://img.shields.io/badge/Website-af4875)](https://subscriber.iancheung.dev)
+[![Website](https://img.shields.io/badge/Website-af4875)](https://subscriber.gg)
 [![Discord](https://img.shields.io/badge/Invite%20Discord%20Bot-5865F2)](https://discord.com/oauth2/authorize?client_id=1490081882140840016)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
@@ -53,6 +53,6 @@ This project is licensed under the **AGPL-3.0**, which means you are free to for
 
 Subscriber Role only accesses the minimum data required to function. The bot does **not** access your email, watch history, private content, or any other Google data. You can revoke access at any time from your [Google Account Permissions](https://myaccount.google.com/permissions) page.
 
-See the full [Privacy Policy](https://subscriber.iancheung.dev/privacy) and [Terms of Service](https://subscriber.iancheung.dev/terms) for details.
+See the full [Privacy Policy](https://subscriber.gg/privacy) and [Terms of Service](https://subscriber.gg/terms) for details.
 
 *Copyright (c) 2026 Ian Cheung. See [LICENSE](LICENSE) for details.*

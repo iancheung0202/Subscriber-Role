@@ -132,7 +132,7 @@ async def home_page(request: Request):
     return generate_page(
         "Subscriber Role - Discord Bot",
         "Verify YouTube channel subscriptions and automatically assign Discord roles with Subscriber Role bot.",
-        "https://subscriber.iancheung.dev/",
+        "https://subscriber.gg/",
         page("home"),
     )
 
@@ -143,7 +143,7 @@ async def privacy_policy(request: Request):
     return generate_page(
         "Subscriber Role - Privacy Policy",
         "Privacy policy for Subscriber Role Discord bot. Learn how we handle your data.",
-        "https://subscriber.iancheung.dev/privacy",
+        "https://subscriber.gg/privacy",
         page("privacy"),
     )
 
@@ -154,7 +154,7 @@ async def terms_of_service(request: Request):
     return generate_page(
         "Subscriber Role - Terms of Service",
         "Terms of service for Subscriber Role Discord bot. Read our usage policies and terms.",
-        "https://subscriber.iancheung.dev/terms",
+        "https://subscriber.gg/terms",
         page("terms"),
     )
 
@@ -214,7 +214,7 @@ def render_response(title: str, content: str) -> str:
     return generate_page(
         f"Subscriber Role - {title}",
         re.sub("<[^>]+>", "", content)[:160],
-        "https://subscriber.iancheung.dev/callback",
+        "https://subscriber.gg/callback",
         f"""<h1>{title}</h1> <p>{content}</p> <p><a href="/">Return to Home</a></p>""",
         centered=True,
     )
