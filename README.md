@@ -1,7 +1,7 @@
 # Subscriber Role
 
 [![Website](https://img.shields.io/badge/Website-af4875)](https://subscriber.gg)
-[![Discord](https://img.shields.io/badge/Invite%20Discord%20Bot-5865F2)](https://discord.com/oauth2/authorize?client_id=1490081882140840016)
+[![Discord](https://img.shields.io/badge/Invite%20Discord%20Bot-5865F2)](https://subscriber.gg/invite)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
 > A Discord bot that verifies YouTube channel subscriptions and automatically assigns a role to subscribers. That's it.
@@ -37,10 +37,12 @@ The bot is free for one YouTube channel per server. Premium adds:
 | `bot.py` | Discord client, events and slash commands |
 | `views.py` | Setup and verification screens |
 | `sync.py` | Background sync that keeps roles up to date |
-| `api.py` | Web server handling the Google OAuth2 callback |
+| `api.py` | Web server for the website and the Google OAuth2 callback |
+| `website.py` | Turns the Markdown in `pages/` into the website |
 | `database.py` | Database interactions (tokens, server configs) |
 | `utils.py` | Shared helpers (YouTube API calls, role management) |
-| `pages/` | Website pages (home, privacy policy, terms of service) |
+| `pages/` | Website pages in Markdown (home, documentation, privacy policy, terms of service), the page layout and the Discord mock-ups in `parts/` |
+| `static/` | Stylesheet, script, fonts and artwork of the website |
 | `logs.py` | Owner logs of commands used, the bot coming online and servers joined or left |
 | `metrics.py` | Usage numbers for Prometheus and Grafana |
 | `tests/` | Tests for the background sync |

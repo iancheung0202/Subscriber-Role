@@ -1,6 +1,7 @@
 import asyncio
 import types
 
+import utils
 import views
 
 
@@ -63,3 +64,34 @@ def test_verify_link_is_sent_as_a_follow_up(monkeypatch):
     )
     assert events == ["name", "sent"] and interaction.response.sent == []
     assert "state=1_2_3_" in sent[-1].description
+
+
+def test_channel_is_found_from_a_handle_a_link_or_an_id(monkeypatch):
+    asked = []
+
+    def channels_list(part, **lookup):
+        asked.append(lookup)
+        found = "id" not in lookup
+        items = [{"id": "UC1", "snippet": {"title": "Name"}}] if found else []
+        return types.SimpleNamespace(execute=lambda: {"items": items})
+
+    channels = types.SimpleNamespace(list=channels_list)
+    youtube = types.SimpleNamespace(channels=lambda: channels)
+    monkeypatch.setattr(utils, "build", lambda *args, **kwargs: youtube)
+    channel_id = "UC" + "x" * 22
+    typed = {
+        "@name": {"forHandle": "@name"},
+        " name ": {"forHandle": "name"},
+        "youtube.com/@name": {"forHandle": "@name"},
+        "https://www.youtube.com/@name/videos?view=0": {"forHandle": "@name"},
+        "https://m.youtube.com/c/name/": {"forHandle": "name"},
+        "https://youtube.com/user/name": {"forHandle": "name"},
+        f"https://www.youtube.com/channel/{channel_id}/": {"forHandle": channel_id},
+        channel_id: {"forHandle": channel_id},
+    }
+    for text, lookup in typed.items():
+        assert utils.find_youtube_channel(text) == ("UC1", "Name")
+        assert asked[-1] == lookup
+    assert asked[-2] == {"id": channel_id}
+    for text in (" ", "https://www.youtube.com/watch?v=abc", "youtube.com/"):
+        assert utils.find_youtube_channel(text) is None

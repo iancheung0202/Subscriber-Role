@@ -1,15 +1,17 @@
+import asyncio
 import hashlib
 import hmac
 import logging
 import os
 import time
-import urllib.parse
 
 import discord
 from discord.ui import Button, ChannelSelect, Modal, RoleSelect, Select, TextInput, View
 
 import metrics
+import website
 from database import (
+    add_quota_usage,
     delete_server_config,
     get_guild_stats,
     get_pool,
@@ -17,6 +19,7 @@ from database import (
     get_server_configs_for_guild,
     get_tiers,
     get_user_id,
+    set_channel_name,
     set_server_config,
     set_stack_tiers,
     set_tier,
@@ -38,11 +41,11 @@ from utils import (
     NEUTRAL,
     PREMIUM,
     RED_BIN,
-    REPLY,
     ROLE,
     TIER_DURATIONS,
     WARN,
     YT,
+    find_youtube_channel,
     get_youtube_channel_name,
     is_guild_premium,
 )
@@ -65,11 +68,11 @@ class YouTubeChannelModal(Modal, title="Set YouTube Channel"):
         super().__init__(*args, **kwargs)
         self.parent_view = parent_view
         self.channel_id = TextInput(
-            label="YouTube Channel ID",
-            placeholder="e.g., UCxxxxxxxxxxxxxxxxxxxxxx",
+            label="YouTube Channel",
+            placeholder="@handle, link or channel ID",
             required=True,
             min_length=1,
-            max_length=24,
+            max_length=200,
             default=parent_view.yt_channel_id,
         )
         self.add_item(self.channel_id)
@@ -77,25 +80,21 @@ class YouTubeChannelModal(Modal, title="Set YouTube Channel"):
     async def on_submit(self, interaction: discord.Interaction):
         try:
             await interaction.response.defer()
-            channel_id = self.channel_id.value.strip()
-            if not channel_id.startswith("UC"):
+            await add_quota_usage()
+            channel = await asyncio.to_thread(
+                find_youtube_channel, self.channel_id.value
+            )
+            if not channel:
                 await interaction.followup.send(
                     embed=discord.Embed(
-                        description=f"{CROSS} Invalid YouTube channel ID. It must start with 'UC'.\n{REPLY} *[How to find my Channel ID?](https://support.google.com/youtube/answer/3250431)* {INFO}",
+                        description=f"{CROSS} The bot could not find that YouTube channel. Enter its @handle, its link or its channel ID.",
                         color=COLOR,
                     ),
                     ephemeral=True,
                 )
                 return
-            if len(channel_id) != 24:
-                await interaction.followup.send(
-                    embed=discord.Embed(
-                        description=f"{CROSS} Invalid YouTube channel ID. It must be `24` characters long.\n{REPLY} *[How to find my Channel ID?](https://support.google.com/youtube/answer/3250431)* {INFO}",
-                        color=COLOR,
-                    ),
-                    ephemeral=True,
-                )
-                return
+            channel_id, name = channel
+            await set_channel_name(channel_id, name)
             self.parent_view.yt_channel_id = channel_id
             self.parent_view.last_interaction = interaction
             if self.parent_view.yt_channel_id and self.parent_view.role_id:
@@ -229,7 +228,7 @@ class ConfigurationEditView(View):
             channel_name = await get_youtube_channel_name(self.yt_channel_id)
             yt_status = f"{CHECK} [{channel_name}]({yt_url})"
         else:
-            yt_status = f"{CROSS} Not set. [How to find my Channel ID?](https://support.google.com/youtube/answer/3250431)"
+            yt_status = f"{CROSS} Not set"
         embed.add_field(name=f"YouTube Channel {YT}", value=yt_status, inline=False)
         role_status = (
             f"{CHECK} <@&{self.role_id}>" if self.role_id else f"{CROSS} Not set"
@@ -950,8 +949,6 @@ class VerifyChannelSelectView(View):
         interaction: discord.Interaction, config, user_subscription=None
     ):
         guild_id = interaction.guild_id
-        client_id = os.environ.get("GOOGLE_CLIENT_ID")
-        redirect_uri = os.environ["OAUTH_REDIRECT_URI"]
         state_secret = os.environ.get("STATE_SECRET")
         if not state_secret:
             await interaction.followup.send(
@@ -968,19 +965,7 @@ class VerifyChannelSelectView(View):
         signature = hmac.new(
             state_secret.encode(), state_data.encode(), hashlib.sha256
         ).hexdigest()
-        state = f"{state_data}.{signature}"
-        params = {
-            "client_id": client_id,
-            "redirect_uri": redirect_uri,
-            "response_type": "code",
-            "scope": "https://www.googleapis.com/auth/youtube.readonly",
-            "access_type": "offline",
-            "prompt": "consent",
-            "state": state,
-        }
-        url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(
-            params
-        )
+        url = f"{website.URL}/verify?state={state_data}.{signature}"
         yt_channel_id = config["yt_channel_id"]
         yt_channel_url = f"https://www.youtube.com/channel/{yt_channel_id}"
         channel_name = await get_youtube_channel_name(yt_channel_id)

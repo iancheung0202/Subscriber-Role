@@ -1,21 +1,24 @@
 import asyncio
-import datetime
 import hashlib
 import hmac
 import html
 import logging
 import os
-import pathlib
-import re
 import time
+import urllib.parse
 
 import aiohttp
 import discord
-import markdown
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import (
+    HTMLResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
+from fastapi.staticfiles import StaticFiles
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -23,10 +26,12 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 import metrics
+import website
 from bot import bot, log_action
 from database import (
     add_quota_usage,
     clear_user_refresh_token,
+    count_accounts,
     get_account_holder,
     get_server_config_by_id,
     get_tiers,
@@ -40,7 +45,7 @@ from database import (
 from sync import get_premium_guild_ids, sync_tier_roles
 from utils import CHECK, CROSS, NEUTRAL, get_youtube_channel_name
 
-app = FastAPI()
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
 def client_address(request: Request) -> str:
@@ -50,6 +55,15 @@ def client_address(request: Request) -> str:
 limiter = Limiter(key_func=client_address)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, error: HTTPException):
+    return HTMLResponse(
+        render_response("Page Not Found", "This page does not exist."), status_code=404
+    )
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[os.environ["CORS_ORIGIN"]],
@@ -63,33 +77,27 @@ app.add_middleware(
     allowed_hosts=[os.environ["ALLOWED_HOST"]],
 )
 
-BOT_AVATAR = "https://iancheung.dev/assets/img/subscriber-role.png"
-PAGES = pathlib.Path(__file__).parent / "pages"
+app.mount("/static", StaticFiles(directory=website.ROOT / "static"))
+
 RUN_VERIFY = "Please run the <b>/verify</b> command again in Discord."
 LINK_LIFETIME_SECONDS = 3600
 INVALID_LINK = f"This verification link is invalid or has expired. {RUN_VERIFY}"
+COUNT_SECONDS = 30
+counted = 0
 
 
-def page(name: str) -> str:
-    template = (PAGES / f"{name}.html").read_text()
-    return template.format(
-        date=datetime.datetime.now().strftime("%B %d, %Y"),
-        retention_days=os.environ["TOKEN_RETENTION_DAYS"],
-    )
-
-
-def generate_page(
-    title: str, description: str, url: str, body_html: str, centered: bool = False
-) -> str:
-    align = " text-align: center;" if centered else ""
-    styles = f"body {{ font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6;{align} }} a {{ color: #af4875; border: 2px solid #d8c3cd; padding: 8px 12px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 2px; transition: all 0.3s ease; }} a:hover {{ opacity: 0.85; transform: translateY(-2px); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }} a:active {{ transform: translateY(0); }} aside {{ border: 2px solid #d8c3cd; border-radius: 8px; padding: 0 12px; color: #af4875; }} aside p {{ margin: 8px 0; }} aside a {{ border: 0; padding: 0; margin: 0; text-decoration: underline; display: inline; box-shadow: none; }} footer {{ text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; font-size: 0.9em; color: #666; }}"
-    footer_html = (
-        "<footer><p>Developed by Ian Cheung • All rights reserved.</p></footer>"
-    )
-    notice = os.environ.get("SITE_NOTICE")
-    notice_html = f"<aside>{markdown.markdown(notice)}</aside>" if notice else ""
-    full_body = f"{notice_html}\n        {body_html}\n        {footer_html}"
-    return f'<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta name="description" content="{description}"> <meta name="theme-color" content="#af4875"> <meta property="og:title" content="{title}"> <meta property="og:description" content="{description}"> <meta property="og:image" content="{BOT_AVATAR}?size=256"> <meta property="og:url" content="{url}"> <meta property="og:type" content="website"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:title" content="{title}"> <meta name="twitter:description" content="{description}"> <meta name="twitter:image" content="{BOT_AVATAR}?size=256"> <title>{title}</title> <link rel="icon" href="{BOT_AVATAR}?size=32" type="image/png"> <style>{styles}</style> </head> <body> {full_body} </body> </html>'
+async def count() -> dict:
+    global counted
+    if time.time() - counted > COUNT_SECONDS:
+        counted = time.time()
+        try:
+            guild_ids = [guild.id for guild in bot.guilds]
+            website.counts.update(
+                servers=len(guild_ids), accounts=await count_accounts(guild_ids)
+            )
+        except Exception as e:
+            logging.error(f"Error counting servers and accounts: {e}")
+    return website.counts
 
 
 def listed(name: str, user_agent: str) -> bool:
@@ -129,34 +137,66 @@ async def validate_request_size_and_user_agent(request: Request, call_next):
 @app.get("/", response_class=HTMLResponse)
 @limiter.limit("30/minute")
 async def home_page(request: Request):
-    return generate_page(
-        "Subscriber Role - Discord Bot",
-        "Verify YouTube channel subscriptions and automatically assign Discord roles with Subscriber Role bot.",
-        "https://subscriber.gg/",
-        page("home"),
-    )
+    await count()
+    return website.page("home")
+
+
+@app.get("/counts.json")
+@limiter.limit("30/minute")
+async def counts(request: Request):
+    return await count()
 
 
 @app.get("/privacy", response_class=HTMLResponse)
 @limiter.limit("30/minute")
 async def privacy_policy(request: Request):
-    return generate_page(
-        "Subscriber Role - Privacy Policy",
-        "Privacy policy for Subscriber Role Discord bot. Learn how we handle your data.",
-        "https://subscriber.gg/privacy",
-        page("privacy"),
-    )
+    return website.page("privacy")
 
 
 @app.get("/terms", response_class=HTMLResponse)
 @limiter.limit("30/minute")
 async def terms_of_service(request: Request):
-    return generate_page(
-        "Subscriber Role - Terms of Service",
-        "Terms of service for Subscriber Role Discord bot. Read our usage policies and terms.",
-        "https://subscriber.gg/terms",
-        page("terms"),
-    )
+    return website.page("terms")
+
+
+@app.get("/invite")
+@limiter.limit("30/minute")
+async def invite(request: Request):
+    return RedirectResponse(website.INVITE)
+
+
+@app.get("/docs/search.json")
+@limiter.limit("30/minute")
+async def docs_search(request: Request):
+    return website.search()
+
+
+@app.get("/docs", response_class=HTMLResponse)
+@app.get("/docs/{name}", response_class=HTMLResponse)
+@limiter.limit("60/minute")
+async def docs(request: Request, name: str = "index"):
+    page = website.doc(name, "guild_id" in request.query_params)
+    if not page:
+        raise HTTPException(404)
+    return page
+
+
+@app.get("/sitemap.xml")
+@limiter.limit("30/minute")
+async def sitemap(request: Request):
+    return Response(website.sitemap(), media_type="application/xml")
+
+
+@app.get("/llms.txt", response_class=PlainTextResponse)
+@limiter.limit("30/minute")
+async def llms(request: Request):
+    return website.llms()
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+@limiter.limit("30/minute")
+async def robots(request: Request):
+    return f"User-agent: *\nAllow: /\nSitemap: {website.URL}/sitemap.xml\n"
 
 
 def check_subscriptions(credentials, channel_id: str):
@@ -209,14 +249,28 @@ def verify_signature(state: str, state_secret: str) -> tuple:
         return None
 
 
-def render_response(title: str, content: str) -> str:
+def render_response(title: str, content: str, state: str = None) -> str:
     metrics.PAGES.labels(title).inc()
-    return generate_page(
-        f"Subscriber Role - {title}",
-        re.sub("<[^>]+>", "", content)[:160],
-        "https://subscriber.gg/callback",
-        f"""<h1>{title}</h1> <p>{content}</p> <p><a href="/">Return to Home</a></p>""",
-        centered=True,
+    return website.result(title, content, state)
+
+
+@app.get("/verify")
+@limiter.limit("10/minute")
+async def verify(request: Request):
+    state = request.query_params.get("state", "")
+    if not verify_signature(state, os.environ.get("STATE_SECRET", "")):
+        return HTMLResponse(render_response("Invalid Link", INVALID_LINK))
+    params = {
+        "client_id": os.environ["GOOGLE_CLIENT_ID"],
+        "redirect_uri": os.environ["OAUTH_REDIRECT_URI"],
+        "response_type": "code",
+        "scope": "https://www.googleapis.com/auth/youtube.readonly",
+        "access_type": "offline",
+        "prompt": "consent",
+        "state": state,
+    }
+    return RedirectResponse(
+        "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(params)
     )
 
 
@@ -228,8 +282,7 @@ async def callback(request: Request):
     if request.query_params.get("error"):
         return HTMLResponse(
             render_response(
-                "Sign-In Cancelled",
-                f"You cancelled the Google sign-in. {RUN_VERIFY}",
+                "Sign-In Cancelled", "You cancelled the Google sign-in.", state
             )
         )
     if not code or not state:
@@ -442,5 +495,6 @@ async def callback(request: Request):
             render_response(
                 "Not Subscribed",
                 f'You are not subscribed to the required channel. Please subscribe to <a href="{yt_channel_url}" target="_blank">{html.escape(channel_name)}</a> and try again.',
+                state,
             )
         )

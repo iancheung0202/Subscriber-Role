@@ -400,3 +400,11 @@ async def set_last_sync(last_run: datetime.datetime):
             "INSERT INTO sync_state (id, last_run) VALUES (TRUE, $1) ON CONFLICT (id) DO UPDATE SET last_run = EXCLUDED.last_run",
             last_run,
         )
+
+
+async def count_accounts(guild_ids: list) -> int:
+    pool = await get_pool()
+    async with pool.acquire() as connection:
+        return await connection.fetchval(
+            "SELECT COUNT(*) FROM users WHERE guild_id = ANY($1)", guild_ids
+        )

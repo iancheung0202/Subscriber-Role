@@ -2,6 +2,7 @@ import asyncio
 import datetime
 import logging
 import os
+import re
 
 import discord
 from googleapiclient.discovery import build
@@ -20,6 +21,26 @@ def fetch_youtube_channel_name(channel_id: str):
     items = response.get("items", [])
     if items:
         return items[0]["snippet"]["title"]
+    return None
+
+
+def find_youtube_channel(text: str):
+    """Returns the ID and name of the channel typed as a handle, a link or an ID."""
+    link, path = re.fullmatch(r"(.*youtube\.com/)?([^?]*).*", text.strip()).groups()
+    kind, _, name = path.strip("/").partition("/")
+    if kind not in ("channel", "c", "user"):
+        name = kind
+    name = name.split("/")[0]
+    if not name or link and name == kind and not name.startswith("@"):
+        return None
+    lookups = [{"forHandle": name}, {"forUsername": name}]
+    if re.fullmatch(r"UC[\w-]{22}", name):
+        lookups.insert(0, {"id": name})
+    youtube = build("youtube", "v3", developerKey=os.environ.get("GOOGLE_API_KEY"))
+    for lookup in lookups:
+        response = youtube.channels().list(part="snippet", **lookup).execute()
+        for item in response.get("items", []):
+            return item["id"], item["snippet"]["title"]
     return None
 
 

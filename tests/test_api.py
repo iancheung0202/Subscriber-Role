@@ -14,7 +14,22 @@ def callback(**params):
 
 def test_cancelled_sign_in_is_explained():
     page = callback(error="access_denied", state="state")
-    assert "<h1>Sign-In Cancelled</h1>" in page and api.RUN_VERIFY in page
+    assert "<h1>Sign-In Cancelled</h1>" in page
+    assert '<a href="/verify?state=state">Try again</a>' in page
+
+
+def verify(state):
+    request = types.SimpleNamespace(query_params={"state": state})
+    return asyncio.run(api.verify.__wrapped__(request))
+
+
+def test_short_link_leads_to_google_and_an_old_one_is_invalid(monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "client")
+    state = signed_state()
+    address = verify(state).headers["location"]
+    assert address.startswith("https://accounts.google.com/") and state in address
+    old = verify(signed_state(api.LINK_LIFETIME_SECONDS + 1))
+    assert "<h1>Invalid Link</h1>" in old.body.decode()
 
 
 def test_missing_code_is_an_invalid_link():
