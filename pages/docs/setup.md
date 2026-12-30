@@ -9,7 +9,7 @@ Setup is one command inside your server and takes about two minutes.
 
 ## Before you start
 
-- You need the **Administrator** permission in the server.
+- You need the **Manage Server** permission, the same one that lets you add a bot.
 - Know your YouTube channel's **@handle** or have its link ready.
 - Create the role you want subscribers to get, if it does not exist yet.
 

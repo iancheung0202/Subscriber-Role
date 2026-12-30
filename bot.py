@@ -144,17 +144,17 @@ async def on_app_command_completion(
 
 
 @bot.tree.command(
-    name="setup", description="Configure the bot for your server. (Admin only)"
+    name="setup", description="Configure the bot for your server. (Manage Server only)"
 )
 @discord.app_commands.guild_only()
 async def setup(interaction: discord.Interaction):
     if not (
-        interaction.permissions.administrator
+        interaction.permissions.manage_guild
         or str(interaction.user.id) in os.environ.get("OWNER_IDS", "").split(",")
     ):
         await interaction.response.send_message(
             embed=discord.Embed(
-                description=f"{CROSS} You need administrator permissions to run this command.",
+                description=f"{CROSS} You need the Manage Server permission to run this command.",
                 color=COLOR,
             ),
             ephemeral=True,

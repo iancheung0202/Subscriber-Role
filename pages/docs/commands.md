@@ -7,7 +7,7 @@ group: Reference
 
 | Command | Who can use it | What it does |
 |---|---|---|
-| `/setup` | Administrators | Choose the YouTube channel, the subscriber role and the log channel. Also shows statistics. |
+| `/setup` | Members with Manage Server | Choose the YouTube channel, the subscriber role and the log channel. Also shows statistics. |
 | `/verify` | Everyone | Link a YouTube account and get the subscriber role. |
 | `/premium` | Everyone | Show Premium and upgrade the server. |
 

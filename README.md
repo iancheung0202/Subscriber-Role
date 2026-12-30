@@ -10,14 +10,14 @@
 
 **Subscriber Role** is built specifically for any YouTube creator's Discord server. When a server member runs `/verify`, the bot authenticates them through Google OAuth2, checks their YouTube subscription status via the YouTube Data API, and automatically grants or revokes the configured "Subscriber" role, all without any manual work from the server admin.
 
-1. **Admin setup** - A server admin runs `/setup` (requires Administrator permission), specifying the YouTube channel ID and the Discord role to assign to verified subscribers.
+1. **Admin setup** - A server admin runs `/setup` (requires Manage Server permission), specifying the YouTube channel ID and the Discord role to assign to verified subscribers.
 2. **Member verification** - A member runs `/verify`, which opens a Google OAuth2 flow to securely link their YouTube account.
 3. **Subscription check** - The bot queries the YouTube Data API to confirm the member is subscribed to the configured channel.
 4. **Role assignment** - If subscribed, the bot immediately grants the configured role. Roles are automatically removed if a subscription is later revoked.
 
 | Command | Permission | Description |
 |---|---|---|
-| `/setup` | Administrator | Configure the YouTube channel and subscriber role for this server |
+| `/setup` | Manage Server | Configure the YouTube channel and subscriber role for this server |
 | `/verify` | Everyone | Link your YouTube account and verify your subscription to earn the role |
 | `/premium` | Administrator | Enable premium for this server |
 
