@@ -152,7 +152,8 @@ details p { color: var(--muted); max-width: 40rem; }
 .bad { --tone: #af4875; --shade: #6f2a49; }
 .warn { --tone: #f4bd50; --shade: #9a6d14; }
 .good::before { content: ""; position: absolute; top: -4.6rem; left: calc(50% - 7.5rem); width: 15rem; height: 7.5rem; background: url(art/sparks.svg); }
-.card h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 0.9rem; }
+.card h1, .docs .card h2 { text-wrap: balance; font-size: 2.4rem; font-weight: 800; margin: 0 0 0.9rem; padding: 0; border: 0; }
+article .card { margin: 4.5rem auto 3rem; }
 .card p { color: var(--muted); font-size: 1.15rem; }
 .card p b { color: var(--text); }
 .card p:last-child { margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 1rem; }
@@ -171,7 +172,7 @@ article .discord { --size: min(0.8rem, 2.45cqw); width: 40em; margin: 1.4rem 0 1
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 1rem; }
 th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-blockquote, .admonition, .added { margin: 1.25rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--panel); }
+blockquote, .admonition { margin: 1.25rem 0; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--panel); }
 blockquote p, .admonition p { margin: 0; }
 .admonition-title { font-weight: 700; margin-bottom: 0.3rem !important; }
 .trail { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.6rem; }
@@ -228,7 +229,7 @@ footer > p { grid-column: 1 / -1; margin: 0; padding-top: 1.25rem; border-top: 1
   .docs .search { position: static; }
   .search ul { left: 1rem; right: 1rem; top: calc(100% - 0.5rem); }
   .result main { background: none; }
-  :is(.text main, article) h1, .card h1 { font-size: 2rem; }
+  :is(.text main, article) h1, .card h1, .docs .card h2 { font-size: 2rem; }
   .card { padding-inline: 1.4rem; }
   .brand { font-size: 1.1rem; }
   .docs .brand { font-size: 0; gap: 0; }

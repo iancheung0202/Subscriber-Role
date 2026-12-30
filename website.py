@@ -139,7 +139,10 @@ def doc(name: str, added: bool = False):
     index = pages.index(current)
     menu = sidebar(pages, current)
     banner = (
-        '<p class="added"><b>Subscriber Role is now in your server.</b> Follow the steps below to finish setting it up.</p>'
+        '<div class="card good"><img src="/static/art/good.svg" alt="" width="92" height="92">'
+        "<h2>Subscriber Role is now in your server</h2>"
+        "<p>One step left: choose your YouTube channel and the role subscribers get.</p>"
+        "<p>Run <code>/setup</code> in your server. The guide below walks you through it.</p></div>"
         if added
         else ""
     )
