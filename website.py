@@ -141,8 +141,7 @@ def doc(name: str, added: bool = False):
     banner = (
         '<div class="card good"><img src="/static/art/good.svg" alt="" width="92" height="92">'
         "<h2>Subscriber Role is now in your server</h2>"
-        "<p>One step left: choose your YouTube channel and the role subscribers get.</p>"
-        "<p>Run <code>/setup</code> in your server. The guide below walks you through it.</p></div>"
+        "<p>To finish, run <code>/setup</code> in your server and follow the steps below.</p></div>"
         if added
         else ""
     )
