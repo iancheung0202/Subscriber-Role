@@ -93,7 +93,7 @@ Your authentication tokens are stored securely in our database only as long as n
 - Stored tokens that could not be re-checked for {{retention_days}} days are deleted as well
 - Cessation of all subscription verification checks for your account
 
-**Data Requests:** You have the right to request access to, edit, or delete your personal data. All such requests will be processed within 7 days of receipt. To submit a data request, deletion request, or to receive your data package, please contact us at [ian@iancheung.dev](mailto:ian@iancheung.dev) with your Discord ID and details of your request.
+**Data Requests:** You have the right to request access to, edit, or delete your personal data. All such requests will be processed within 7 days of receipt. To submit a data request, deletion request, or to receive your data package, please contact us at [team@subscriber.gg](mailto:team@subscriber.gg) with your Discord ID and details of your request.
 
 ## 7. Service Providers
 
@@ -119,4 +119,4 @@ We may update this Privacy Policy from time to time as our service evolves or in
 
 ## 11. Contact Us
 
-If you have any questions, concerns, or suggestions about this Privacy Policy, or if you wish to make a data request, deletion request, or receive your data package, please contact the developer via email at [ian@iancheung.dev](mailto:ian@iancheung.dev).
+If you have any questions, concerns, or suggestions about this Privacy Policy, or if you wish to make a data request, deletion request, or receive your data package, please contact the developer via email at [team@subscriber.gg](mailto:team@subscriber.gg).
