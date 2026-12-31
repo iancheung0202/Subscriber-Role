@@ -11,6 +11,7 @@ from database import get_pool, get_quota_usage
 PORT = int(os.environ.get("METRICS_PORT") or 0)
 REFRESH_MINUTES = 5
 TOP_SERVERS = 15
+SITE_LABELS = 300
 NAME_LENGTH = 40
 MENUS = {
     discord.ComponentType.string_select.value,
@@ -46,6 +47,13 @@ LINKS = Counter("subscriber_verify_links", "Verification links given to members.
 PAGES = Counter(
     "subscriber_pages", "Result pages shown after the Google sign-in.", ["title"]
 )
+VIEWS = Counter(
+    "subscriber_site_views", "Website pages viewed, by referrer.", ["page", "referrer"]
+)
+CLICKS = Counter(
+    "subscriber_site_clicks", "Website links clicked.", ["page", "place", "link"]
+)
+STEPS = Counter("subscriber_site_steps", "Invite and verify links opened.", ["step"])
 SYNC_RUNS = Counter(
     "subscriber_sync_runs", "Background syncs, by how they ended.", ["result"]
 )
@@ -107,6 +115,16 @@ def count_command(interaction: discord.Interaction, status: str):
     COMMANDS.labels(name, status).inc()
     took = discord.utils.utcnow() - interaction.created_at
     COMMAND_SECONDS.labels(name).observe(max(took.total_seconds(), 0))
+
+
+def count_site(page: str, referrer: str, place: str, link: str):
+    """Counts a view, or a click when a link is given. Past SITE_LABELS different referrers or links, new ones count as other."""
+    counter, labels = (
+        (CLICKS, (page, place, link)) if link else (VIEWS, (page, referrer))
+    )
+    if labels not in counter._metrics and len(counter._metrics) >= SITE_LABELS:
+        labels = (page, "other", "other") if link else (page, "other")
+    counter.labels(*labels).inc()
 
 
 def count_sync(stats: dict = None):

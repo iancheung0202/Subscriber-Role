@@ -77,3 +77,21 @@ def test_notice_markdown_becomes_html(monkeypatch):
     monkeypatch.setenv("SITE_NOTICE", "Hi! [Add it](https://test.local/) now.")
     page = api.render_response("Title", "Content")
     assert '<p>Hi! <a href="https://test.local/">Add it</a> now.</p>' in page
+
+
+def event(**sent):
+    async def json():
+        return sent
+
+    asyncio.run(api.event.__wrapped__(types.SimpleNamespace(json=json)))
+
+
+def test_views_and_clicks_are_counted_for_known_pages_only():
+    views, clicks = api.metrics.VIEWS, api.metrics.CLICKS
+    event(page="/", referrer="https://www.google.com/search?q=secret")
+    event(page="/docs/setup", referrer="")
+    event(page="/", link="/invite", place="header")
+    event(page="/", link="/docs", place="made up")
+    event(page="/nowhere", referrer="")
+    assert set(views._metrics) == {("/", "www.google.com"), ("/docs/setup", "direct")}
+    assert set(clicks._metrics) == {("/", "header", "/invite"), ("/", "page", "/docs")}

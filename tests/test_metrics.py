@@ -131,3 +131,13 @@ def test_nothing_is_watched_without_a_port():
     assert metrics.PORT == 0
     bot = types.SimpleNamespace(listen=None)
     metrics.watch(bot)
+
+
+def test_site_labels_stop_growing_at_the_limit(monkeypatch):
+    monkeypatch.setattr(metrics, "SITE_LABELS", len(metrics.VIEWS._metrics) + 1)
+    metrics.count_site("/", "one.example", "page", "")
+    metrics.count_site("/", "two.example", "page", "")
+    metrics.count_site("/", "one.example", "page", "")
+    assert metrics.VIEWS.labels("/", "one.example")._value.get() == 2
+    assert metrics.VIEWS.labels("/", "other")._value.get() == 1
+    assert ("/", "two.example") not in metrics.VIEWS._metrics

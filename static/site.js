@@ -1,3 +1,10 @@
+const track = (event) => navigator.sendBeacon("/event", JSON.stringify({ page: location.pathname, ...event }));
+track({ referrer: document.referrer });
+document.addEventListener("click", (event) => {
+  const used = event.target.closest("a[href], summary");
+  if (used) track({ link: used.getAttribute("href") || used.textContent, place: used.closest("header, footer")?.localName });
+});
+
 if (location.search) history.replaceState(null, "", location.pathname);
 
 const search = document.querySelector(".search");
@@ -14,6 +21,7 @@ input.addEventListener("input", async () => {
   results.hidden = !words;
   results.innerHTML = found.map((page) => `<li><a href="${page.path}">${page.title}</a></li>`).join("") || "<li>No pages found</li>";
 });
+input.addEventListener("change", () => track({ link: "Search docs", place: "header" }));
 search.addEventListener("submit", (event) => {
   event.preventDefault();
   results.querySelector("a")?.click();

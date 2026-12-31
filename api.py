@@ -81,6 +81,8 @@ app.mount("/static", StaticFiles(directory=website.ROOT / "static"))
 
 RUN_VERIFY = "Please run the <b>/verify</b> command again in Discord."
 LINK_LIFETIME_SECONDS = 3600
+LABEL_LENGTH = 100
+PLACES = ("header", "footer")
 INVALID_LINK = f"This verification link is invalid or has expired. {RUN_VERIFY}"
 COUNT_SECONDS = 30
 counted = 0
@@ -162,7 +164,20 @@ async def terms_of_service(request: Request):
 @app.get("/invite")
 @limiter.limit("30/minute")
 async def invite(request: Request):
+    metrics.STEPS.labels("invite").inc()
     return RedirectResponse(website.INVITE)
+
+
+@app.post("/event")
+@limiter.limit("60/minute")
+async def event(request: Request):
+    sent = await request.json()
+    page, link = str(sent.get("page")), str(sent.get("link") or "")[:LABEL_LENGTH]
+    if page in website.addresses():
+        referrer = urllib.parse.urlparse(str(sent.get("referrer"))).hostname or "direct"
+        place = sent.get("place") if sent.get("place") in PLACES else "page"
+        metrics.count_site(page, referrer[:LABEL_LENGTH], place, link)
+    return Response(status_code=204)
 
 
 @app.get("/docs/search.json")
@@ -175,9 +190,12 @@ async def docs_search(request: Request):
 @app.get("/docs/{name}", response_class=HTMLResponse)
 @limiter.limit("60/minute")
 async def docs(request: Request, name: str = "index"):
-    page = website.doc(name, "guild_id" in request.query_params)
+    added = "guild_id" in request.query_params
+    page = website.doc(name, added)
     if not page:
         raise HTTPException(404)
+    if added:
+        metrics.STEPS.labels("added").inc()
     return page
 
 
@@ -260,6 +278,7 @@ async def verify(request: Request):
     state = request.query_params.get("state", "")
     if not verify_signature(state, os.environ.get("STATE_SECRET", "")):
         return HTMLResponse(render_response("Invalid Link", INVALID_LINK))
+    metrics.STEPS.labels("verify").inc()
     params = {
         "client_id": os.environ["GOOGLE_CLIENT_ID"],
         "redirect_uri": os.environ["OAUTH_REDIRECT_URI"],
