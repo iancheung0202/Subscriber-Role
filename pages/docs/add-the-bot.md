@@ -11,7 +11,7 @@ You need the **Manage Server** permission in the server you want to add the bot 
 2. Choose your server from the list and press **Continue**.
 3. Review the permission and press **Authorize**.
 
-The bot then appears in your member list and you are taken to the [setup guide](/docs/setup). The server owner also gets a direct message from the bot with the two commands to run next.
+The bot then appears in your member list and you are taken to the [setup guide](/docs/setup).
 
 ## What the bot needs
 

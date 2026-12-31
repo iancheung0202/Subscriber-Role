@@ -90,22 +90,6 @@ async def describe_entitlement(entitlement: discord.Entitlement) -> str:
 @bot.event
 async def on_guild_join(guild: discord.Guild):
     await logs.guild_joined(bot, guild)
-    try:
-        await asyncio.sleep(3)
-        owner = await bot.fetch_user(guild.owner_id)
-        await owner.send(
-            embed=discord.Embed(
-                title=f"{COG} Getting Started",
-                description=f"{bot.user.mention} was just added to **{discord.utils.escape_markdown(guild.name)}**!\n\n"
-                f"1. Run `/setup` to set your YouTube channel and subscriber role {YT}\n"
-                f"2. Ask your members to run `/verify` to get the role {CHECK}",
-                color=COLOR,
-            ).set_footer(
-                text="Tip: Require the subscriber role in your giveaway bot for subscriber-only giveaways."
-            )
-        )
-    except Exception as e:
-        logging.info(f"Error sending setup DM to owner {guild.owner_id}: {e}")
 
 
 @bot.event
