@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import (
+    FileResponse,
     HTMLResponse,
     PlainTextResponse,
     RedirectResponse,
@@ -215,6 +216,12 @@ async def llms(request: Request):
 @limiter.limit("30/minute")
 async def robots(request: Request):
     return f"User-agent: *\nAllow: /\nSitemap: {website.URL}/sitemap.xml\n"
+
+
+@app.get("/favicon.ico")
+@limiter.limit("60/minute")
+async def favicon(request: Request):
+    return FileResponse(website.ROOT / "static/avatar.png")
 
 
 def check_subscriptions(credentials, channel_id: str):
